@@ -4,15 +4,15 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const { OAuth2Client } = require('google-auth-library');
 
-const GOOGLE_CLIENT_ID =
-  process.env.GOOGLE_CLIENT_ID ||
-  '179957926735-g40uv2ocp7q1j13sjophavrq9ouaspuv.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+const JWT_SECRET = process.env.JWT_SECRET;
 
-const JWT_SECRET =
-  process.env.JWT_SECRET || 'skillfinix_production_jwt_secret_key_2026';
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET environment variable is required');
+}
 
-// Initialize Google Client
-const client = new OAuth2Client(GOOGLE_CLIENT_ID);
+// Google sign-in stays unavailable until real credentials are configured.
+const client = GOOGLE_CLIENT_ID ? new OAuth2Client(GOOGLE_CLIENT_ID) : null;
 
 const generateToken = (id) => {
   return jwt.sign({ id }, JWT_SECRET, { expiresIn: '30d' });
@@ -88,6 +88,10 @@ const loginUser = async (req, res) => {
 // @route   POST /api/auth/google
 const googleAuth = async (req, res) => {
   const { token } = req.body;
+
+  if (!client || !GOOGLE_CLIENT_ID) {
+    return res.status(503).json({ message: 'Google authentication is not configured' });
+  }
 
   if (!token) {
     return res.status(400).json({ message: 'Google authentication token is required' });
