@@ -70,7 +70,7 @@ Create a `.env` file in the `backend` directory with the following variables:
 ```env
 PORT=5005
 MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_super_secret_key
+JWT_SECRET=replace-with-a-unique-random-secret-at-least-32-characters
 CLIENT_URL=http://localhost:5173
 
 # Supabase Config (for video uploads & chat files)
